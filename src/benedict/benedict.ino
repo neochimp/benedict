@@ -3,6 +3,8 @@
 
 Servo servos[NUM_SERVOS];
 const int servoPins[NUM_SERVOS] = {5, 18, 19, 21};
+const int flexPin = 34; // ADC1 pin
+
 int pos = 0;
 
 
@@ -11,6 +13,9 @@ void setup() {
   ESP32PWM::allocateTimer(1);
   ESP32PWM::allocateTimer(2);
   ESP32PWM::allocateTimer(3);
+  Serial.begin(115200);
+  analogReadResolution(12); // 0 - 4095
+
 
   for (int i = 0; i < NUM_SERVOS; i++) {
     servos[i].setPeriodHertz(50);
@@ -32,8 +37,25 @@ void loop() {
   //  servos[1].write(pos);
   //  servos[0].write(180-pos);
   //}
-  servos[0].write(random(0, 180));
-  servos[1].write(random(0, 180));
-  servos[2].write(random(0, 180));
-  servos[3].write(random(0, 180));
+  //servos[0].write(random(0, 180));
+  //servos[1].write(random(0, 180));
+  //servos[2].write(random(0, 180));
+  //servos[3].write(random(0, 180));
+  
+  int rawValue = analogRead(flexPin);
+  float voltage = analogReadMilliVolts(flexPin) / 1000.0;
+
+  Serial.print("Raw: ");
+  Serial.print(rawValue);
+  Serial.print(" | Voltage: ");
+  Serial.print(voltage, 2);
+  Serial.println(" V");
+
+  float bendPercent = rawValue/4095.0;
+  servos[0].write(bendPercent*180.0);
+  servos[1].write(bendPercent*180.0);
+  servos[2].write(bendPercent*180.0);
+  servos[3].write(bendPercent*180.0);
+  
+
 }
