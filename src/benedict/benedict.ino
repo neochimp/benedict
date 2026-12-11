@@ -3,7 +3,9 @@
 
 Servo servos[NUM_SERVOS];
 const int servoPins[NUM_SERVOS] = {5, 18, 19, 21};
-const int flexPin = 34; // ADC1 pin
+const int flexPin1 = 34; // ADC1 pin
+const int flexPin2 = 35; // ADC1 pin
+const int flexPin3 = 32; // ADC1 pin
 
 int pos = 0;
 
@@ -20,7 +22,7 @@ void setup() {
   for (int i = 0; i < NUM_SERVOS; i++) {
     servos[i].setPeriodHertz(50);
     servos[i].attach(servoPins[i], 500, 2400);
-  }  servos[2].write(random(0, 180));
+  }
 
   servos[1].write(0);
   servos[0].write(0);  
@@ -42,20 +44,27 @@ void loop() {
   //servos[2].write(random(0, 180));
   //servos[3].write(random(0, 180));
   
-  int rawValue = analogRead(flexPin);
-  float voltage = analogReadMilliVolts(flexPin) / 1000.0;
+  int rawValue1 = analogRead(flexPin1);
+  int rawValue2 = analogRead(flexPin2);
+  int rawValue3 = analogRead(flexPin3);
+  float voltage = analogReadMilliVolts(flexPin1) / 1000.0;
 
   Serial.print("Raw: ");
-  Serial.print(rawValue);
+  Serial.print(rawValue1);
   Serial.print(" | Voltage: ");
   Serial.print(voltage, 2);
   Serial.println(" V");
 
-  float bendPercent = rawValue/4095.0;
-  servos[0].write(bendPercent*180.0);
-  servos[1].write(bendPercent*180.0);
-  servos[2].write(bendPercent*180.0);
-  servos[3].write(bendPercent*180.0);
+  float bendPercent1 = 1 - rawValue1/4095.0;
+  float bendPercent2 = 1 - rawValue2/4095.0;
+  float bendPercent3 = 1 - rawValue3/4095.0;
+  //servos[0].write(bendPercent*180.0);
+  //servos[1].write(bendPercent*180.0);
+  //servos[2].write(bendPercent*180.0);
+  //servos[3].write(bendPercent*180.0);
   
-
+  servos[0].write(bendPercent1*180.0);
+  servos[1].write(bendPercent2*180.0);
+  servos[2].write(bendPercent3*180.0);
+  servos[3].write(0);
 }
