@@ -1,7 +1,10 @@
 #include <ESP32Servo.h>
+#include "controller.h"
+
 #define NUM_SERVOS 4
-#define SERVO_MIN 80
+#define SERVO_MIN 90
 #define SERVO_MAX 120
+#define THRESHOLD 3000
 
 Servo servos[NUM_SERVOS];
 const int servoPins[NUM_SERVOS] = {5, 18, 19, 21};
@@ -14,6 +17,10 @@ int pos = 0;
 // servo position 120 = maxa
 int servoPosition[NUM_SERVOS];
 bool react = false;
+
+controller flexController1(0.7, 0.3, 1500, THRESHOLD, 4095);
+controller flexController2(0.7, 0.3, 1500, THRESHOLD, 4095);
+controller flexController3(0.7, 0.3, 1500, THRESHOLD, 4095);
 
 void setup() {
   ESP32PWM::allocateTimer(0);
@@ -38,21 +45,19 @@ void loop() {
   int rawValue3 = analogRead(flexPin3);
   float voltage = analogReadMilliVolts(flexPin1) / 1000.0;
 
-  Serial.print("1: ");
+  float pd1 = flexController1.update(rawValue1);
+  float pd2 = flexController2.update(rawValue2);
+  float pd3 = flexController3.update(rawValue3);
   Serial.print(rawValue1);
-  Serial.print(" | 2: ");
-  Serial.print(rawValue2);
-  Serial.print(" | 3: ");
-  Serial.println(rawValue3);
- 
-  int jumpInterval = 30;
+  float pdAll = constrain((pd1 + pd2 + pd3)/2, 0.0f, 1.0f);
+  int jumpInterval = pdAll*30;
   
-  if (rawValue2 < 2000){
+  if (pdAll > 0){
     react = true;
   }else{
     react = false;
   }
-
+  
   for(int i = 0; i < NUM_SERVOS; i++){
     if(react){
       servoPosition[i] += random(0, 2) ? jumpInterval : -jumpInterval;
@@ -62,5 +67,15 @@ void loop() {
     servoPosition[i] = constrain(servoPosition[i], SERVO_MIN, SERVO_MAX);
     servos[i].write(servoPosition[i]);
   } 
+  
+  Serial.print("1: ");
+  Serial.print(pd1);
+  Serial.print(" | 2: ");
+  Serial.print(pd2);
+  Serial.print(" | 3: ");
+  Serial.print(pd3);
+  Serial.print(" | pd: ");
+  Serial.println(pdAll);
+ 
 
 }
