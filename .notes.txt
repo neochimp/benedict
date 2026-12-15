@@ -2,3 +2,29 @@ ways to do arm timing.
 
 - random delay stop and start 
 
+
+- objective: make timing of arms independent of the loop.
+- do not use delay()
+- create individual timers using millis()
+- queue? -> perhaps global variable that stores current and next
+            when current timer is up -> next becomes current ->
+            roll for new next.
+motor class
+    - does each arm handle its own timer?
+    - is it worth it to add a scalar for length (i.e. extend(0.5) -> setSpeed(200); delay(7000*0.5);)
+    - if each motor is tracking its own time, and we tick that time every loop, then each motor can 
+      can individually start and stop itself, then each motor can have its own extend and retract function
+      + if each motor then has its own extend and retract then no queue needs to be managed, we can just have
+        timers that 
+      + use a working state to track if its in the middle of a movement action
+
+      + is it viable for functions to set speed and start timer and when the timer is up it just stops all movement regardless of direction.
+
+main needs to check if it is moving and if it is moving then roll again
+
+randomly start a needle every 4-12 seconds
+need a timer for needle call
+    - needle call needs to set a new interval for the next one
+
+if the needle is not moving -> activate
+    - activate needs to poke, pick the interval for the next one, reset the lastpoke timer
