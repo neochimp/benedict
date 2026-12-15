@@ -1,0 +1,4 @@
+ways to do arm timing.
+
+- random delay stop and start 
+
