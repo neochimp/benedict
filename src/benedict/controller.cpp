@@ -1,7 +1,8 @@
 #include "controller.h"
 #include <Arduino.h>
 
-controller::controller(float kp, float kd, float dScale, int threshold, int baseline) {
+controller::controller(float kp, float kd, float dScale, int threshold, int baseline, int pin) {
+    _pin = pin;
     _kp = kp;
     _kd = kd;
     _dScale = dScale;
@@ -43,4 +44,23 @@ float controller::update(int sensorValueRaw){
 
 
     return constrain(output, 0.0f, 1.0f);
+}
+
+void controller::calibrate(int samples){
+    long total = 0;
+    Serial.println("Calibrating Sensor...");
+    for(int i = 0; i < samples; i++){
+        total += analogRead(_pin);
+        delay(5);
+    }
+    _baseline = total/samples;
+
+    _sensorValue = 0;
+    _prevSensorValue = 0;
+    _prevTime = millis();
+    _isFirstRun = true;
+
+    Serial.print("Calibrated Baseline: ");
+    Serial.println(_baseline);
+
 }

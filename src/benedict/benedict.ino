@@ -18,9 +18,9 @@ int pos = 0;
 int servoPosition[NUM_SERVOS];
 bool react = false;
 
-controller flexController1(0.7, 0.3, 1500, THRESHOLD, 4095);
-controller flexController2(0.7, 0.3, 1500, THRESHOLD, 4095);
-controller flexController3(0.7, 0.3, 1500, THRESHOLD, 4095);
+controller flexController1(0.7, 0.3, 1500, THRESHOLD, 4095, flexPin1);
+controller flexController2(0.7, 0.3, 1500, THRESHOLD, 4095, flexPin2);
+controller flexController3(0.7, 0.3, 1500, THRESHOLD, 4095, flexPin3);
 
 void setup() {
   ESP32PWM::allocateTimer(0);
@@ -35,6 +35,10 @@ void setup() {
     servos[i].attach(servoPins[i], 500, 2400);
     servos[i].write(SERVO_MIN);
   }
+
+  flexController1.calibrate(1000);
+  flexController2.calibrate(1000);
+  flexController3.calibrate(1000);
 }
 
 void loop() {
@@ -48,12 +52,12 @@ void loop() {
   float pd1 = flexController1.update(rawValue1);
   float pd2 = flexController2.update(rawValue2);
   float pd3 = flexController3.update(rawValue3);
-  Serial.print(rawValue1);
-  float pdAll = constrain((pd1 + pd2 + pd3)/2, 0.0f, 1.0f);
-  int jumpInterval = pdAll*30;
+  float pdAll = constrain((pd1 + pd2 + pd3)/3, 0.0f, 1.0f);
+  int jumpInterval = pdAll*50;
   
-  if (pdAll > 0){
+  if (pdAll > 0.3){
     react = true;
+    //Serial.println("AHHHHH!!!1");
   }else{
     react = false;
   }
@@ -76,6 +80,6 @@ void loop() {
   Serial.print(pd3);
   Serial.print(" | pd: ");
   Serial.println(pdAll);
- 
+  
 
 }
